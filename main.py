@@ -1,4 +1,4 @@
-from constants import SCREEN_HEIGHT, SCREEN_WIDTH
+from settings import SCREEN_HEIGHT, SCREEN_WIDTH, BACKGROUND_COLOR, SHAPE_COLORS, SHAPES
 import pygame
 
 def main():
@@ -13,7 +13,8 @@ def main():
 
     while game_running:
         dt = clock.tick(60)/1000 #60 FPS
-        screen.fill("black")
+        screen.fill(BACKGROUND_COLOR)
+        pygame.display.flip()
 
 
 if __name__ == "__main__":
