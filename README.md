@@ -1,7 +1,7 @@
 Tetris implmented in pygame. 
 
 # RUN COMMANDS
-$ `source .venv/bin/activate` \n
+$ `source .venv/bin/activate`
 $ `uv run src/main.py`
 
 # TESTS

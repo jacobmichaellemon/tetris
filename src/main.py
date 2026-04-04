@@ -26,8 +26,6 @@ def main():
         screen.fill(BACKGROUND_COLOR)
 
         # 1. Handle Input
-        # (Pass commands to current_piece)
-        # 1. Handle Input
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 game_running = False
@@ -40,11 +38,9 @@ def main():
                     current_piece.move_right()
 
                 if event.key == pygame.K_DOWN:
-                    # Optional: "Soft Drop" (Move down faster manually)
                     current_piece.move_down()
 
                 if event.key == pygame.K_UP:
-                    # This is usually where you call your rotation method!
                     current_piece.rotate() 
                     pass
 

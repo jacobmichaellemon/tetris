@@ -83,6 +83,21 @@ class Tetromino():
 
     #Draws the active moving piece on the screen
     def draw(self, screen):
+        # Draw the ghost piece
+        ghost_y = self.get_ghost_y()
+        for r, row in enumerate(self.shape):
+            for c, cell in enumerate(row):
+                if cell != 0:
+                    rect = pygame.Rect(
+                        (self.x + c) * CELL_SIZE,
+                        (ghost_y + r) * CELL_SIZE,
+                        CELL_SIZE - 1,
+                        CELL_SIZE - 1
+                    )
+                    # Draw just the border or a very faint color
+                    pygame.draw.rect(screen, (50, 50, 50), rect, 2) # '2' makes it an outline
+
+        #Draw the actual piece
         for r, row in enumerate(self.shape):
             for c, cell in enumerate(row):
                 if cell != 0:
@@ -98,7 +113,15 @@ class Tetromino():
                     # Get the color from settings using the ID inside the shape
                     color = SHAPE_COLORS.get(cell, (255, 255, 255))
                     pygame.draw.rect(screen, color, rect)
+
+    def get_ghost_y(self):
+        ghost_y = self.y
+        # Keep incrementing ghost_y until we hit something
+        while not self.board.detect_collision(self.shape, self.x, ghost_y + 1):
+            ghost_y += 1
+        return ghost_y
     
+
     def __str__(self):
         return f"Tetromino: COLOR {self.color} --- SHAPE: {self.shape} --- X: {self.x} --- Y: {self.y}"
         
