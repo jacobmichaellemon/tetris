@@ -1,9 +1,13 @@
-Creating virtual environment at: .venv
-Activate with: source .venv/bin/activate
+Tetris implmented in pygame. 
 
+# RUN COMMANDS
+$ `source .venv/bin/activate`
+$ `uv run src/main.py`
 
-#OTHER INIT COMMANDS:
-uv venv
-uv add pygame==2.6.1
+# TESTS
+$ `./test.sh` 
 
-uv run -m pygame #test
+# INIT COMMANDS:
+    $ `uv venv`
+    $ `uv add pygame==2.6.1`
+    $ `uv run -m pygame #tests installation`
