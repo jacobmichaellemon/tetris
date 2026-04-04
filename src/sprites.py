@@ -5,10 +5,10 @@ import pygame
 class Tetromino():
 
     def __init__(self, board):
-        rand_id = random.randint(1, 7)
-        self.color = SHAPE_COLORS[rand_id]
+        self.id = random.randint(1, 7)
+        self.color = SHAPE_COLORS[self.id]
         self.shape = None
-        match(rand_id):
+        match(self.id):
             case 1:
                 self.shape = SHAPES["I"]
                 self.x = SPAWN_POSITIONS["I"]
@@ -31,7 +31,7 @@ class Tetromino():
                 self.shape = SHAPES["Z"]
                 self.x = SPAWN_POSITIONS["Z"]
             case _:
-                raise Exception(f"Error creating tetromino with {rand_id}")
+                raise Exception(f"Error creating tetromino with {self.id}")
         self.y = -1 # -1 to "scroll" in
         self.board = board
 
@@ -57,6 +57,30 @@ class Tetromino():
         # Returns False if it hits something (used to trigger locking)
         return self.move(0, 1)
     
+    def rotate(self):
+        if self.id == 4: return #'O' does not need to be rotated
+        # 1. Save the old shape in case the rotation causes a collision
+        old_shape = self.shape
+    
+        # 2. Perform the 90-degree clockwise rotation
+        # zip(*shape) transposes the shape, and [::-1] reverses the rows
+        new_shape = [list(row[::-1]) for row in zip(*self.shape)]
+    
+        # 3. Check if the new rotation is valid
+        if not self.board.detect_collision(new_shape, self.x, self.y):
+            self.shape = new_shape
+        else:
+            # Optional: Implement "Wall Kick" here TODO: create a test for these
+            if not self.board.detect_collision(new_shape, self.x, self.y):
+                self.shape = new_shape
+            elif not self.board.detect_collision(new_shape, self.x - 1, self.y):
+                self.x -= 1 # Kick it left
+                self.shape = new_shape
+            elif not self.board.detect_collision(new_shape, self.x + 1, self.y):
+                self.x += 1 # Kick it right
+                self.shape = new_shape
+            pass
+
     #Draws the active moving piece on the screen
     def draw(self, screen):
         for r, row in enumerate(self.shape):
@@ -71,7 +95,7 @@ class Tetromino():
                         CELL_SIZE - 1
                     )
                     
-                    # Get the color from settings using the ID inside the matrix
+                    # Get the color from settings using the ID inside the shape
                     color = SHAPE_COLORS.get(cell, (255, 255, 255))
                     pygame.draw.rect(screen, color, rect)
     

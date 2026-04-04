@@ -45,7 +45,7 @@ def main():
 
                 if event.key == pygame.K_UP:
                     # This is usually where you call your rotation method!
-                    # current_piece.rotate() 
+                    current_piece.rotate() 
                     pass
 
         # 2. Gravity / Automatic Fall
