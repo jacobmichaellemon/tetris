@@ -1,4 +1,4 @@
-from settings import CELL_SIZE, SHAPE_COLORS
+from settings import CELL_SIZE, SHAPE_COLORS, OFFSET_X, OFFSET_Y
 import pygame
 
 class Board:
@@ -38,30 +38,30 @@ class Board:
                         # the color, so the board knows how to draw it later.
                         self.board[target_row][target_col] = cell
 
-        # Immediately after locking, you should check for completed lines
-        self.clear_lines()
     
     def clear_lines(self):
-        lines_to_clear = []
-
-        # 1. Find which rows are full
-        for r, row in enumerate(self.board):
-            if 0 not in row: # If there's no 0, the row is full
-                lines_to_clear.append(r)
-
-        # 2. Clear the rows and add new ones at the top
-        for row_index in lines_to_clear:
-            # Remove the specific row
-            del self.board[row_index]
-        
-            # Insert a fresh empty row at the very top (Index 0)
-            new_row = [0 for _ in range(self.cols)]
-            self.board.insert(0, new_row)
-
-        return len(lines_to_clear)
+        # 1. Create a list of all rows that are NOT full
+        new_board = [row for row in self.board if 0 in row]
+    
+        # 2. Calculate how many lines were full (and thus removed)
+        lines_cleared = self.rows - len(new_board)
+        # 3. Add the empty rows back to the TOP of the new board
+        for _ in range(lines_cleared):
+            new_board.insert(0, [0 for _ in range(self.cols)])
+    
+        # 4. Update the actual board
+        self.board = new_board
+        return lines_cleared
     
     #Iterates through the 2D grid and draws locked blocks.
     def draw(self, screen):
+        # Draw a border around the play area
+        play_area_rect = pygame.Rect(OFFSET_X - 2, OFFSET_Y - 2, 
+                                 (self.cols * CELL_SIZE) + 4, 
+                                 (self.rows * CELL_SIZE) + 4)
+        pygame.draw.rect(screen, (255, 255, 255), play_area_rect, 2) # White border
+
+
         for r, row in enumerate(self.board):
             for c, val in enumerate(row):
                 # Only draw if the cell isn't empty (0)
@@ -69,8 +69,8 @@ class Board:
                     # Calculate the pixel position
                     # x = column * tile_size, y = row * tile_size
                     rect = pygame.Rect(
-                        c * CELL_SIZE, 
-                        r * CELL_SIZE, 
+                        OFFSET_X + (c * CELL_SIZE), 
+                        OFFSET_Y +(r * CELL_SIZE), 
                         CELL_SIZE - 1, # -1 creates a small gap/grid effect
                         CELL_SIZE - 1
                     )

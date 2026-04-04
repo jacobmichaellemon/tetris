@@ -1,5 +1,5 @@
 import random
-from settings import SHAPES, SHAPE_COLORS, SPAWN_POSITIONS, CELL_SIZE
+from settings import SHAPES, SHAPE_COLORS, SPAWN_POSITIONS, CELL_SIZE, OFFSET_X, OFFSET_Y
 import pygame
 
 class Tetromino():
@@ -89,8 +89,8 @@ class Tetromino():
             for c, cell in enumerate(row):
                 if cell != 0:
                     rect = pygame.Rect(
-                        (self.x + c) * CELL_SIZE,
-                        (ghost_y + r) * CELL_SIZE,
+                        OFFSET_X + (self.x + c) * CELL_SIZE,
+                        OFFSET_Y + (ghost_y + r) * CELL_SIZE,
                         CELL_SIZE - 1,
                         CELL_SIZE - 1
                     )
@@ -104,8 +104,8 @@ class Tetromino():
                     # We multiply (self.x + c) and (self.y + r) 
                     # by CELL_SIZE to find the pixel coordinate.
                     rect = pygame.Rect(
-                        (self.x + c) * CELL_SIZE,
-                        (self.y + r) * CELL_SIZE,
+                        OFFSET_X + (self.x + c) * CELL_SIZE,
+                        OFFSET_Y + (self.y + r) * CELL_SIZE,
                         CELL_SIZE - 1,  # The -1 adds a nice border effect
                         CELL_SIZE - 1
                     )
