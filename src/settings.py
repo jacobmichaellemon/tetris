@@ -8,6 +8,8 @@ SCREEN_HEIGHT = GRID_DIMENSION_COL * CELL_SIZE
 BACKGROUND_COLOR = (179, 177, 177)
 GRID_LINE_COLOR = (0, 0, 0)
 
+FALL_SPEED = 0.5 # The piece drops every 0.5 seconds
+
 SHAPES = {
     'I': [[0,0,0,0], [1,1,1,1], [0,0,0,0], [0,0,0,0]],
     'J': [[2,0,0], [2,2,2], [0,0,0]],

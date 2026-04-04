@@ -1,5 +1,8 @@
+from settings import CELL_SIZE, SHAPE_COLORS
+import pygame
+
 class Board:
-    def __init__(self, rows=10, cols=20):
+    def __init__(self, rows=20, cols=10):
         self.rows = rows
         self.cols = cols
         self.board = [[0] * self.cols for _ in range(self.rows)]
@@ -54,5 +57,24 @@ class Board:
             # Insert a fresh empty row at the very top (Index 0)
             new_row = [0 for _ in range(self.cols)]
             self.board.insert(0, new_row)
-            
+
         return len(lines_to_clear)
+    
+    #Iterates through the 2D grid and draws locked blocks.
+    def draw(self, screen):
+        for r, row in enumerate(self.board):
+            for c, val in enumerate(row):
+                # Only draw if the cell isn't empty (0)
+                if val != 0:
+                    # Calculate the pixel position
+                    # x = column * tile_size, y = row * tile_size
+                    rect = pygame.Rect(
+                        c * CELL_SIZE, 
+                        r * CELL_SIZE, 
+                        CELL_SIZE - 1, # -1 creates a small gap/grid effect
+                        CELL_SIZE - 1
+                    )
+                    
+                    # Get the color from your settings using the ID stored in the board
+                    color = SHAPE_COLORS.get(val, (255, 255, 255))
+                    pygame.draw.rect(screen, color, rect)

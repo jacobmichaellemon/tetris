@@ -1,9 +1,10 @@
 import random
-from settings import SHAPES, SHAPE_COLORS, SPAWN_POSITIONS
+from settings import SHAPES, SHAPE_COLORS, SPAWN_POSITIONS, CELL_SIZE
+import pygame
 
 class Tetromino():
 
-    def __init__(self):
+    def __init__(self, board):
         rand_id = random.randint(1, 7)
         self.color = SHAPE_COLORS[rand_id]
         self.shape = None
@@ -32,6 +33,7 @@ class Tetromino():
             case _:
                 raise Exception(f"Error creating tetromino with {rand_id}")
         self.y = -1 # -1 to "scroll" in
+        self.board = board
 
     def move(self, dx, dy):
         """
@@ -39,7 +41,7 @@ class Tetromino():
         dx: change in x (-1 for left, 1 for right)
         dy: change in y (1 for down)
         """
-        if not self.board.detect_collision(self.matrix, self.x + dx, self.y + dy):
+        if not self.board.detect_collision(self.shape, self.x + dx, self.y + dy):
             self.x += dx
             self.y += dy
             return True
@@ -54,6 +56,24 @@ class Tetromino():
     def move_down(self):
         # Returns False if it hits something (used to trigger locking)
         return self.move(0, 1)
+    
+    #Draws the active moving piece on the screen
+    def draw(self, screen):
+        for r, row in enumerate(self.shape):
+            for c, cell in enumerate(row):
+                if cell != 0:
+                    # We multiply (self.x + c) and (self.y + r) 
+                    # by CELL_SIZE to find the pixel coordinate.
+                    rect = pygame.Rect(
+                        (self.x + c) * CELL_SIZE,
+                        (self.y + r) * CELL_SIZE,
+                        CELL_SIZE - 1,  # The -1 adds a nice border effect
+                        CELL_SIZE - 1
+                    )
+                    
+                    # Get the color from settings using the ID inside the matrix
+                    color = SHAPE_COLORS.get(cell, (255, 255, 255))
+                    pygame.draw.rect(screen, color, rect)
     
     def __str__(self):
         return f"Tetromino: COLOR {self.color} --- SHAPE: {self.shape} --- X: {self.x} --- Y: {self.y}"
