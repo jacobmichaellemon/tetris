@@ -1,4 +1,5 @@
 from settings import SCREEN_HEIGHT, SCREEN_WIDTH, BACKGROUND_COLOR, SHAPE_COLORS, SHAPES
+from logic import Board
 import pygame
 
 def main():
@@ -11,10 +12,11 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
 
-    while game_running:
-        dt = clock.tick(60)/1000 #60 FPS
-        screen.fill(BACKGROUND_COLOR)
-        pygame.display.flip()
+
+    #while game_running:
+    #    dt = clock.tick(60)/1000 #60 FPS
+    #    screen.fill(BACKGROUND_COLOR)
+    #    pygame.display.flip()
 
 
 if __name__ == "__main__":
