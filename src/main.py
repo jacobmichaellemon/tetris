@@ -1,5 +1,5 @@
-from settings import SCREEN_HEIGHT, SCREEN_WIDTH, BACKGROUND_COLOR, SHAPE_COLORS, SHAPES
-from logic import Board
+from src.settings import SCREEN_HEIGHT, SCREEN_WIDTH, BACKGROUND_COLOR, SHAPE_COLORS, SHAPES
+from src.logic import Board
 import pygame
 
 def main():

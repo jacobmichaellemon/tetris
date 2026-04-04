@@ -1,6 +1,6 @@
 import unittest
-from logic import Board
-from settings import SHAPES
+from src.logic import Board
+from src.settings import SHAPES
 
 class TestCollision(unittest.TestCase):
     def setUp(self):
