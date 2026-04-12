@@ -1,6 +1,7 @@
 import random
-from settings import SHAPES, SHAPE_COLORS, SPAWN_POSITIONS, CELL_SIZE, OFFSET_X, OFFSET_Y
+from settings import SHAPES, SHAPE_COLORS, SPAWN_POSITIONS, CELL_SIZE, OFFSET_X, OFFSET_Y, COLOR_IDS
 import pygame
+from enum import Enum
 
 class Tetromino():
 
@@ -8,26 +9,9 @@ class Tetromino():
         self.queue = Tetromino.get_new_bag() + Tetromino.get_new_bag()
         self.current_piece = Tetromino.get_next_piece(self)
         self.hold_piece = None
+        self.hold_piece_id = None
         self.shape = SHAPES[self.current_piece]
-
-        match(self.current_piece):
-            case 'I':
-                self.id = 1
-            case 'J':
-                self.id = 2
-            case 'L':
-                self.id = 3
-            case 'O':
-                self.id = 4
-            case 'S':
-                self.id = 5
-            case 'T':
-                self.id = 6
-            case 'Z':
-                self.id = 7
-            case _:
-                raise Exception(f"Error creating tetromino with {self.shape}")
-        
+        self.id = COLOR_IDS[self.current_piece]
         self.color = SHAPE_COLORS[self.id]
         self.x = SPAWN_POSITIONS[self.current_piece]
         self.y = -1 # -1 to "scroll" in
@@ -126,28 +110,10 @@ class Tetromino():
 
     def get_next_piece(self):
         # Pop the first piece in line
-        next_piece = self.queue.pop(0) 
+        next_piece = self.queue.pop(0)
 
         self.shape = SHAPES[next_piece]
-
-        match(next_piece):
-            case 'I':
-                self.id = 1
-            case 'J':
-                self.id = 2
-            case 'L':
-                self.id = 3
-            case 'O':
-                self.id = 4
-            case 'S':
-                self.id = 5
-            case 'T':
-                self.id = 6
-            case 'Z':
-                self.id = 7
-            case _:
-                raise Exception(f"Error creating tetromino with {self.shape}")
-        
+        self.id = COLOR_IDS[next_piece] 
         self.color = SHAPE_COLORS[self.id]
         self.x = SPAWN_POSITIONS[next_piece]
         self.y = -1 # -1 to "scroll" in
@@ -159,7 +125,6 @@ class Tetromino():
         return next_piece
     
     def swap_held_piece(self):
-        print(f"SWAPPING {self.current_piece} FOR {self.hold_piece}")
         # Swap the current piece with the hold piece
         temp = self.current_piece
         self.current_piece = self.hold_piece
@@ -169,11 +134,8 @@ class Tetromino():
         self.x = SPAWN_POSITIONS[self.current_piece]
         self.y = -1
         self.shape = SHAPES[self.current_piece]
-        print(f"AFTER SWAP DATA: {self.__str__()}")
+        self.id = COLOR_IDS[self.current_piece]
     
 
     def __str__(self):
-        return f"Tetromino: COLOR {self.color} --- SHAPE: {self.shape} --- X: {self.x} --- Y: {self.y}"
-        
-
-
+        return f"Tetromino: COLOR {self.color} --- SHAPE: {self.shape} --- X: {self.x} --- Y: {self.y} --- ID: {self.id} --- Held ID: {self.hold_piece_id}"

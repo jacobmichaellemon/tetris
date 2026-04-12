@@ -1,4 +1,4 @@
-from settings import SCREEN_HEIGHT, SCREEN_WIDTH, BACKGROUND_COLOR, FALL_SPEED, CELL_SIZE, OFFSET_X, OFFSET_Y, GRID_DIMENSION_ROW, SPAWN_POSITIONS
+from settings import SCREEN_HEIGHT, SCREEN_WIDTH, BACKGROUND_COLOR, FALL_SPEED, CELL_SIZE, OFFSET_X, OFFSET_Y, GRID_DIMENSION_ROW, SHAPE_COLORS, SHAPES, COLOR_IDS
 from logic import Board
 from sprites import Tetromino
 import pygame
@@ -17,7 +17,7 @@ def main():
 
     board = Board()
     tetromino = Tetromino(board)
-    current_piece = tetromino.get_next_piece()
+    tetromino.current_piece = tetromino.get_next_piece()
 
     hold_piece = None
     can_swap = True
@@ -25,8 +25,6 @@ def main():
     score = 0
     level = 1
     game_running = True
-
-    print(f"Starting pieces queue: {tetromino.queue}")
 
     while game_running:
         dt = clock.tick(60)
@@ -54,11 +52,11 @@ def main():
                     pass
                 if event.key == pygame.K_LSHIFT and can_swap:
                     can_swap = False
-                    
+
                     if tetromino.hold_piece is None:
                         # First time holding: put current piece in hold, grab a new one
                         tetromino.hold_piece = tetromino.current_piece
-                        print(f"This piece is being held: {tetromino.hold_piece}")
+                        tetromino.hold_piece_id = COLOR_IDS[tetromino.current_piece]
                         tetromino.current_piece = tetromino.get_next_piece()
                     else:
                         tetromino.swap_held_piece()
@@ -87,17 +85,47 @@ def main():
 
         board.draw(screen)
         tetromino.draw(screen)
-        draw_ui(screen, score)
+        draw_ui(screen, score, tetromino.hold_piece, tetromino.queue)
         pygame.display.flip()
 
-def draw_ui(screen, score):
-    text_x = OFFSET_X + (GRID_DIMENSION_ROW * CELL_SIZE) + 40
-    # Draw a small black box under score
-    pygame.draw.rect(screen, (0, 0, 0), (text_x, OFFSET_Y, 150, 50))
+def draw_ui(screen, score, hold_piece, next_queue):
+    # Base X position for the sidebar (right of the grid)
+    ui_x = OFFSET_X + (GRID_DIMENSION_ROW * CELL_SIZE) + 40
     font = pygame.font.SysFont('Arial', 24)
-    score_surf = font.render(f'SCORE: {score}', True, (255, 255, 0))
-    # Place it to the right of the play area
-    screen.blit(score_surf, (OFFSET_X + (GRID_DIMENSION_ROW * CELL_SIZE) + 40, OFFSET_Y))
+
+    # 1. DRAW SCORE
+    score_surf = font.render(f'SCORE: {score}', True, (255, 255, 255))
+    screen.blit(score_surf, (ui_x, OFFSET_Y))
+
+    # 2. DRAW HOLD PIECE
+    hold_label = font.render('HOLD', True, (255, 255, 255))
+    screen.blit(hold_label, (ui_x, OFFSET_Y + 60))
+    # Draw a box for the hold piece
+    pygame.draw.rect(screen, (50, 50, 50), (ui_x, OFFSET_Y + 90, 100, 100), 2)
+    
+    if hold_piece:
+        matrix = SHAPES[hold_piece]
+        draw_shape_preview(screen, matrix, ui_x + 10, OFFSET_Y + 100)
+
+    # 3. DRAW NEXT 5 QUEUE
+    next_label = font.render('NEXT', True, (255, 255, 255))
+    screen.blit(next_label, (ui_x, OFFSET_Y + 210))
+    
+    # Loop through first 5 pieces in the queue
+    for i in range(5):
+        shape_id = next_queue[i]
+        matrix = SHAPES[shape_id]
+        # Spacing them 70 pixels apart vertically
+        draw_shape_preview(screen, matrix, ui_x + 10, OFFSET_Y + 250 + (i * 70), 15)
+
+def draw_shape_preview(screen, shape_matrix, start_x, start_y, preview_block_size=20):
+    for r, row in enumerate(shape_matrix):
+        for c, val in enumerate(row):
+            if val > 0:
+                rect = (start_x + c * preview_block_size, 
+                        start_y + r * preview_block_size, 
+                        preview_block_size - 1, preview_block_size - 1)
+                pygame.draw.rect(screen, SHAPE_COLORS[val], rect)
 
 if __name__ == "__main__":
     main()

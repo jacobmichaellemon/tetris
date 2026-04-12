@@ -41,6 +41,16 @@ SHAPE_COLORS = {
     7: (255, 0, 0)    # Z
 }
 
+COLOR_IDS = {
+    'I': 1,
+    'J': 2,
+    'L': 3,
+    'O': 4,
+    'S': 5,
+    'T': 6,
+    'Z': 7  
+}
+
 #to handle shapes not looking center when spawning, map them to their visual closest
 SPAWN_POSITIONS = {
     'I': 3,
