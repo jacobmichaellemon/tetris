@@ -119,12 +119,26 @@ def draw_ui(screen, score, hold_piece, next_queue):
         draw_shape_preview(screen, matrix, ui_x + 10, OFFSET_Y + 250 + (i * 70), 15)
 
 def draw_shape_preview(screen, shape_matrix, start_x, start_y, preview_block_size=20):
+    # Total width we want to center within (assuming a max 4x4 matrix)
+    container_size = 4 * preview_block_size
+    
+    # Calculate how many blocks wide/high this specific matrix is
+    matrix_size = len(shape_matrix)
+    
+    # Calculate offset to center the matrix in our 4x4 container
+    # (Container Width - Matrix Width) / 2
+    offset_x = (container_size - (matrix_size * preview_block_size)) // 2
+    offset_y = (container_size - (matrix_size * preview_block_size)) // 2
+
     for r, row in enumerate(shape_matrix):
         for c, val in enumerate(row):
             if val > 0:
-                rect = (start_x + c * preview_block_size, 
-                        start_y + r * preview_block_size, 
-                        preview_block_size - 1, preview_block_size - 1)
+                rect = (
+                    start_x + offset_x + (c * preview_block_size), 
+                    start_y + offset_y + (r * preview_block_size), 
+                    preview_block_size - 1, 
+                    preview_block_size - 1
+                )
                 pygame.draw.rect(screen, SHAPE_COLORS[val], rect)
 
 if __name__ == "__main__":
