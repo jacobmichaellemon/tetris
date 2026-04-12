@@ -9,7 +9,7 @@ def main():
     print(f"Screen height: {SCREEN_HEIGHT}")
     pygame.init()
 
-    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT)) #TODO: Adjustable screen settings, full screen
+    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
     
     fall_time = 0
@@ -22,15 +22,16 @@ def main():
     hold_piece = None
     can_swap = True
 
-    score = 0
+    score = 900
     level = 1
     game_running = True
+    background = BACKGROUND_COLOR
 
     while game_running:
         dt = clock.tick(60)
         fall_time += dt / 1000
 
-        screen.fill(BACKGROUND_COLOR)
+        screen.fill(background)
 
         # 1. Handle Input
         for event in pygame.event.get():
@@ -71,6 +72,14 @@ def main():
                     points = {0: 0, 1: 100, 2: 300, 3: 500, 4: 800}
                     print(f"LINES CLEARED: {num_lines} \nPOINTS EARNED: {(points[num_lines] * level)}")
                     score += points[num_lines] * level
+                    if score >= 1000 and level == 1:
+                        level += 1
+                        fall_speed = fall_speed - (.01)
+                        background = (153, 250, 148)
+                    elif score >= 2000 and level == 2:
+                        level += 1
+                        fall_speed = fall_speed - (.01)
+                        background = (252, 106, 111)
             
                 # Spawn the NEXT piece
                 tetromino.current_piece = tetromino.get_next_piece()
@@ -85,38 +94,50 @@ def main():
 
         board.draw(screen)
         tetromino.draw(screen)
-        draw_ui(screen, score, tetromino.hold_piece, tetromino.queue)
+        draw_ui(screen, score, level, tetromino.hold_piece, tetromino.queue)
         pygame.display.flip()
 
-def draw_ui(screen, score, hold_piece, next_queue):
+def draw_ui(screen, score, level, hold_piece, next_queue):
     # Base X position for the sidebar (right of the grid)
     ui_x = OFFSET_X + (GRID_DIMENSION_ROW * CELL_SIZE) + 40
     font = pygame.font.SysFont('Arial', 24)
 
+    #offset groups for readabilty and easier to update in the future
+    score_y_offset = OFFSET_Y
+    level_y_offset = OFFSET_Y + 25
+    holdlabel_y_offset = OFFSET_Y + 90
+    holdbox_y_offset = OFFSET_Y + 120
+    holdpiece_y_offset = OFFSET_Y + 130
+    piece_queuelabel_offset = OFFSET_Y + 270
+    piece_queue_offset = OFFSET_Y + 310
+
+
     # 1. DRAW SCORE
     score_surf = font.render(f'SCORE: {score}', True, (255, 255, 255))
-    screen.blit(score_surf, (ui_x, OFFSET_Y))
+    level_surf = font.render(f'LEVEL: {level}', True, (255, 255, 255))
+    screen.blit(score_surf, (ui_x, score_y_offset))
+    screen.blit(level_surf, (ui_x, level_y_offset))
 
     # 2. DRAW HOLD PIECE
     hold_label = font.render('HOLD', True, (255, 255, 255))
-    screen.blit(hold_label, (ui_x, OFFSET_Y + 60))
+    screen.blit(hold_label, (ui_x, holdlabel_y_offset))
     # Draw a box for the hold piece
-    pygame.draw.rect(screen, (50, 50, 50), (ui_x, OFFSET_Y + 90, 100, 100), 2)
+    pygame.draw.rect(screen, (50, 50, 50), (ui_x, holdbox_y_offset, 100, 100), 2)
     
     if hold_piece:
         matrix = SHAPES[hold_piece]
-        draw_shape_preview(screen, matrix, ui_x + 10, OFFSET_Y + 100)
+        draw_shape_preview(screen, matrix, ui_x + 10, holdpiece_y_offset)
 
     # 3. DRAW NEXT 5 QUEUE
     next_label = font.render('NEXT', True, (255, 255, 255))
-    screen.blit(next_label, (ui_x, OFFSET_Y + 210))
+    screen.blit(next_label, (ui_x, piece_queuelabel_offset))
     
     # Loop through first 5 pieces in the queue
     for i in range(5):
         shape_id = next_queue[i]
         matrix = SHAPES[shape_id]
         # Spacing them 70 pixels apart vertically
-        draw_shape_preview(screen, matrix, ui_x + 10, OFFSET_Y + 250 + (i * 70), 15)
+        draw_shape_preview(screen, matrix, ui_x + 10, piece_queue_offset + (i * 70), 15)
 
 def draw_shape_preview(screen, shape_matrix, start_x, start_y, preview_block_size=20):
     # Total width we want to center within (assuming a max 4x4 matrix)
