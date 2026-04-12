@@ -1,7 +1,8 @@
-from settings import SCREEN_HEIGHT, SCREEN_WIDTH, BACKGROUND_COLOR, FALL_SPEED, CELL_SIZE, OFFSET_X, OFFSET_Y, GRID_DIMENSION_ROW
+from settings import SCREEN_HEIGHT, SCREEN_WIDTH, BACKGROUND_COLOR, FALL_SPEED, CELL_SIZE, OFFSET_X, OFFSET_Y, GRID_DIMENSION_ROW, SHAPES
 from logic import Board
 from sprites import Tetromino
 import pygame
+import random
 
 def main():
     print(f"Starting Tetris with pygame version: {pygame.version.ver}")
@@ -16,12 +17,17 @@ def main():
     fall_speed = FALL_SPEED
 
     board = Board()
-    current_piece = Tetromino(board) # first piece to fall
+    tetromino = Tetromino(board)
+    current_piece = tetromino.get_next_piece()
 
+    held_piece = None
+    can_swap = True
 
     score = 0
     level = 1
     game_running = True
+
+    print(f"Starting pieces queue: {tetromino.queue}")
 
     while game_running:
         dt = clock.tick(60)
@@ -36,23 +42,28 @@ def main():
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_LEFT:
-                    current_piece.move_left()
+                    tetromino.move_left()
             
                 if event.key == pygame.K_RIGHT:
-                    current_piece.move_right()
+                    tetromino.move_right()
 
                 if event.key == pygame.K_DOWN:
-                    current_piece.move_down()
+                    tetromino.move_down()
 
                 if event.key == pygame.K_UP:
-                    current_piece.rotate() 
+                    tetromino.rotate() 
                     pass
+                if event.key == pygame.K_LSHIFT:
+                    if can_swap == False:
+                        pass
+                    if held_piece == None:
+                        held_piece = current_piece
 
         # 2. Gravity / Automatic Fall
         if fall_time >= fall_speed:
-            if not current_piece.move_down():
+            if not tetromino.move_down():
                 # Piece hit the bottom
-                board.lock_piece(current_piece.shape, current_piece.x, current_piece.y)
+                board.lock_piece(tetromino.shape, tetromino.x, tetromino.y)
                 num_lines = board.clear_lines()
                 if num_lines > 0:
                     points = {0: 0, 1: 100, 2: 300, 3: 500, 4: 800}
@@ -60,17 +71,18 @@ def main():
                     score += points[num_lines] * level
             
                 # Spawn the NEXT piece
-                current_piece = Tetromino(board)
+                tetromino.current_piece = tetromino.get_next_piece()
+                can_swap = True
             
                 # Check for Game Over
-                if board.detect_collision(current_piece.shape, current_piece.x, current_piece.y):
+                if board.detect_collision(tetromino.shape, tetromino.x, tetromino.y):
                     print("GAME OVER!!")
                     game_running = False
         
             fall_time = 0 # RESET the timer after a fall or lock
 
         board.draw(screen)
-        current_piece.draw(screen)
+        tetromino.draw(screen)
         draw_ui(screen, score)
         pygame.display.flip()
 

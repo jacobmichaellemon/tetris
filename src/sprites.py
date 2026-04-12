@@ -5,33 +5,30 @@ import pygame
 class Tetromino():
 
     def __init__(self, board):
-        self.id = random.randint(1, 7)
-        self.color = SHAPE_COLORS[self.id]
-        self.shape = None
-        match(self.id):
-            case 1:
-                self.shape = SHAPES["I"]
-                self.x = SPAWN_POSITIONS["I"]
-            case 2:
-                self.shape = SHAPES["J"]
-                self.x = SPAWN_POSITIONS["J"]
-            case 3:
-                self.shape = SHAPES["L"]
-                self.x = SPAWN_POSITIONS["L"]
-            case 4:
-                self.shape = SHAPES["O"]
-                self.x = SPAWN_POSITIONS["O"]
-            case 5:
-                self.shape = SHAPES["S"]
-                self.x = SPAWN_POSITIONS["S"]
-            case 6:
-                self.shape = SHAPES["T"]
-                self.x = SPAWN_POSITIONS["T"]
-            case 7:
-                self.shape = SHAPES["Z"]
-                self.x = SPAWN_POSITIONS["Z"]
+        self.queue = Tetromino.get_new_bag() + Tetromino.get_new_bag()
+        self.current_piece = Tetromino.get_next_piece(self)
+        self.shape = SHAPES[self.current_piece]
+
+        match(self.current_piece):
+            case 'I':
+                self.id = 1
+            case 'J':
+                self.id = 2
+            case 'L':
+                self.id = 3
+            case 'O':
+                self.id = 4
+            case 'S':
+                self.id = 5
+            case 'T':
+                self.id = 6
+            case 'Z':
+                self.id = 7
             case _:
-                raise Exception(f"Error creating tetromino with {self.id}")
+                raise Exception(f"Error creating tetromino with {self.shape}")
+        
+        self.color = SHAPE_COLORS[self.id]
+        self.x = SPAWN_POSITIONS[self.current_piece]
         self.y = -1 # -1 to "scroll" in
         self.board = board
 
@@ -120,6 +117,45 @@ class Tetromino():
         while not self.board.detect_collision(self.shape, self.x, ghost_y + 1):
             ghost_y += 1
         return ghost_y
+    
+    def get_new_bag():
+        bag = list(SHAPES.keys())
+        random.shuffle(bag)
+        return bag
+
+    def get_next_piece(self):
+        # Pop the first piece in line
+        next_piece = self.queue.pop(0) 
+
+        self.shape = SHAPES[next_piece]
+
+        match(next_piece):
+            case 'I':
+                self.id = 1
+            case 'J':
+                self.id = 2
+            case 'L':
+                self.id = 3
+            case 'O':
+                self.id = 4
+            case 'S':
+                self.id = 5
+            case 'T':
+                self.id = 6
+            case 'Z':
+                self.id = 7
+            case _:
+                raise Exception(f"Error creating tetromino with {self.shape}")
+        
+        self.color = SHAPE_COLORS[self.id]
+        self.x = SPAWN_POSITIONS[next_piece]
+        self.y = -1 # -1 to "scroll" in
+
+        # If we have fewer than 5 pieces left, grab another 7-bag
+        if len(self.queue) < 5:
+            self.queue.extend(Tetromino.get_new_bag())
+
+        return next_piece
     
 
     def __str__(self):
