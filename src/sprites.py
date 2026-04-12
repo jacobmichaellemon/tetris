@@ -7,6 +7,7 @@ class Tetromino():
     def __init__(self, board):
         self.queue = Tetromino.get_new_bag() + Tetromino.get_new_bag()
         self.current_piece = Tetromino.get_next_piece(self)
+        self.hold_piece = None
         self.shape = SHAPES[self.current_piece]
 
         match(self.current_piece):
@@ -156,6 +157,19 @@ class Tetromino():
             self.queue.extend(Tetromino.get_new_bag())
 
         return next_piece
+    
+    def swap_held_piece(self):
+        print(f"SWAPPING {self.current_piece} FOR {self.hold_piece}")
+        # Swap the current piece with the hold piece
+        temp = self.current_piece
+        self.current_piece = self.hold_piece
+        self.hold_piece = temp
+
+        # Reset the newly swapped current_piece!
+        self.x = SPAWN_POSITIONS[self.current_piece]
+        self.y = -1
+        self.shape = SHAPES[self.current_piece]
+        print(f"AFTER SWAP DATA: {self.__str__()}")
     
 
     def __str__(self):

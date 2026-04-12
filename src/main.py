@@ -1,8 +1,7 @@
-from settings import SCREEN_HEIGHT, SCREEN_WIDTH, BACKGROUND_COLOR, FALL_SPEED, CELL_SIZE, OFFSET_X, OFFSET_Y, GRID_DIMENSION_ROW, SHAPES
+from settings import SCREEN_HEIGHT, SCREEN_WIDTH, BACKGROUND_COLOR, FALL_SPEED, CELL_SIZE, OFFSET_X, OFFSET_Y, GRID_DIMENSION_ROW, SPAWN_POSITIONS
 from logic import Board
 from sprites import Tetromino
 import pygame
-import random
 
 def main():
     print(f"Starting Tetris with pygame version: {pygame.version.ver}")
@@ -20,7 +19,7 @@ def main():
     tetromino = Tetromino(board)
     current_piece = tetromino.get_next_piece()
 
-    held_piece = None
+    hold_piece = None
     can_swap = True
 
     score = 0
@@ -53,11 +52,16 @@ def main():
                 if event.key == pygame.K_UP:
                     tetromino.rotate() 
                     pass
-                if event.key == pygame.K_LSHIFT:
-                    if can_swap == False:
-                        pass
-                    if held_piece == None:
-                        held_piece = current_piece
+                if event.key == pygame.K_LSHIFT and can_swap:
+                    can_swap = False
+                    
+                    if tetromino.hold_piece is None:
+                        # First time holding: put current piece in hold, grab a new one
+                        tetromino.hold_piece = tetromino.current_piece
+                        print(f"This piece is being held: {tetromino.hold_piece}")
+                        tetromino.current_piece = tetromino.get_next_piece()
+                    else:
+                        tetromino.swap_held_piece()
 
         # 2. Gravity / Automatic Fall
         if fall_time >= fall_speed:
