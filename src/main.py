@@ -22,7 +22,7 @@ def main():
     hold_piece = None
     can_swap = True
 
-    score = 900
+    score = 0
     level = 1
     game_running = True
     background = BACKGROUND_COLOR
